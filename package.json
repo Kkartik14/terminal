@@ -1,0 +1,63 @@
+{
+  "name": "aixfinance-terminal",
+  "version": "1.0.0",
+  "description": "AI x Finance x Tech Terminal with Bloomberg-style UI",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "ELECTRON_IS_DEV=true electron .",
+    "build": "electron-builder",
+    "build-mac": "electron-builder --mac",
+    "build-win": "electron-builder --win",
+    "build-linux": "electron-builder --linux"
+  },
+  "keywords": [
+    "terminal",
+    "ai",
+    "finance",
+    "bloomberg",
+    "trading",
+    "development"
+  ],
+  "author": "AIxFinance Terminal",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^25.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "node-pty": "^1.0.0",
+    "xterm": "^5.3.0",
+    "xterm-addon-fit": "^0.8.0",
+    "xterm-addon-web-links": "^0.9.0",
+    "xterm-addon-search": "^0.13.0",
+    "chart.js": "^4.4.0",
+    "d3": "^7.9.0",
+    "axios": "^1.6.0",
+    "openai": "^4.0.0",
+    "ws": "^8.14.0",
+    "electron-store": "^8.1.0"
+  },
+  "build": {
+    "appId": "com.aixfinance.terminal",
+    "productName": "AIxFinance Terminal",
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        }
+      ]
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

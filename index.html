@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIxFinance Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Consolas', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Bloomberg-style dark theme */
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --accent-blue: #00b4d8;
+            --accent-green: #06ffa5;
+            --accent-orange: #ff6b35;
+            --accent-purple: #8338ec;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --text-muted: #666666;
+            --border-color: #333333;
+            --success: #06ffa5;
+            --warning: #ff6b35;
+            --error: #ff4757;
+        }
+
+        /* Main layout */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        /* Top bar - Bloomberg style status */
+        .top-bar {
+            height: 30px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .status-indicators {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+        }
+
+        .status-dot.disconnected {
+            background: var(--error);
+        }
+
+        .status-dot.warning {
+            background: var(--warning);
+        }
+
+        .connection-info {
+            margin-left: auto;
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Main content area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            height: 50px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item {
+            padding: 8px 12px;
+            margin-bottom: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+
+        .sidebar-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .sidebar-item.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        /* Terminal area */
+        .terminal-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-primary);
+        }
+
+        .terminal-header {
+            height: 40px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+        }
+
+        .terminal-tabs {
+            display: flex;
+            gap: 2px;
+        }
+
+        .terminal-tab {
+            padding: 8px 15px;
+            background: var(--bg-tertiary);
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-tab:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .terminal-tab.active {
+            background: var(--bg-primary);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .tab-close {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .tab-close:hover {
+            background: var(--error);
+        }
+
+        .terminal-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .terminal-btn {
+            padding: 4px 8px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .terminal-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--text-secondary);
+        }
+
+        /* Terminal content */
+        .terminal-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+        }
+
+        /* Bottom status bar */
+        .bottom-bar {
+            height: 25px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .bottom-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* AI Chat Panel */
+        .ai-panel {
+            width: 350px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .ai-header {
+            height: 50px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .ai-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .ai-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            background: var(--bg-tertiary);
+        }
+
+        .ai-message.user {
+            background: var(--accent-blue);
+            color: white;
+            margin-left: 20px;
+        }
+
+        .ai-message.assistant {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .ai-input {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .ai-input textarea {
+            width: 100%;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            resize: none;
+            outline: none;
+        }
+
+        .ai-input textarea:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* Finance Panel */
+        .finance-panel {
+            width: 320px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .finance-header {
+            height: 50px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .market-data {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+
+        .market-symbol {
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .market-price {
+            font-family: 'SF Mono', monospace;
+        }
+
+        .market-change.positive {
+            color: var(--accent-green);
+        }
+
+        .market-change.negative {
+            color: var(--error);
+        }
+
+        /* Resizer */
+        .resizer {
+            width: 4px;
+            background: var(--bg-tertiary);
+            cursor: col-resize;
+            transition: background 0.2s;
+        }
+
+        .resizer:hover {
+            background: var(--accent-blue);
+        }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--accent-blue);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Status Bar -->
+        <div class="top-bar">
+            <div class="status-indicators">
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    <span>Connected</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    <span>AI Ready</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    <span>Markets Open</span>
+                </div>
+            </div>
+            <div class="connection-info">
+                <span>NYSE: 09:30-16:00 EST</span>
+                <span>Latency: 12ms</span>
+                <span>v1.0.0</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-header">AIxFinance Terminal</div>
+                <div class="sidebar-content">
+                    <div class="sidebar-section">
+                        <div class="section-title">Terminal</div>
+                        <div class="sidebar-item active" data-action="new-terminal">
+                            <span>💻 New Terminal</span>
+                        </div>
+                        <div class="sidebar-item" data-action="split-terminal">
+                            <span>⚡ Split Terminal</span>
+                        </div>
+                        <div class="sidebar-item" data-action="clear-terminal">
+                            <span>🧹 Clear</span>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="section-title">AI Assistant</div>
+                        <div class="sidebar-item" data-action="ai-chat">
+                            <span>🤖 AI Chat</span>
+                        </div>
+                        <div class="sidebar-item" data-action="code-assist">
+                            <span>⚡ Code Assist</span>
+                        </div>
+                        <div class="sidebar-item" data-action="explain-code">
+                            <span>📖 Explain Code</span>
+                        </div>
+                        <div class="sidebar-item" data-action="debug-help">
+                            <span>🐛 Debug Help</span>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="section-title">Finance</div>
+                        <div class="sidebar-item" data-action="market-overview">
+                            <span>📊 Market Overview</span>
+                        </div>
+                        <div class="sidebar-item" data-action="portfolio">
+                            <span>💼 Portfolio</span>
+                        </div>
+                        <div class="sidebar-item" data-action="price-alerts">
+                            <span>🚨 Price Alerts</span>
+                        </div>
+                        <div class="sidebar-item" data-action="news-feed">
+                            <span>📰 News Feed</span>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="section-title">Tools</div>
+                        <div class="sidebar-item" data-action="settings">
+                            <span>⚙️ Settings</span>
+                        </div>
+                        <div class="sidebar-item" data-action="themes">
+                            <span>🎨 Themes</span>
+                        </div>
+                        <div class="sidebar-item" data-action="shortcuts">
+                            <span>⌨️ Shortcuts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal Area -->
+            <div class="terminal-area">
+                <div class="terminal-header">
+                    <div class="terminal-tabs">
+                        <div class="terminal-tab active" data-tab="1">
+                            <span>Terminal 1</span>
+                            <div class="tab-close" data-tab="1">×</div>
+                        </div>
+                    </div>
+                    <div class="terminal-actions">
+                        <button class="terminal-btn" id="split-btn">Split</button>
+                        <button class="terminal-btn" id="clear-btn">Clear</button>
+                        <button class="terminal-btn" id="settings-btn">⚙️</button>
+                    </div>
+                </div>
+
+                <div class="terminal-container">
+                    <div class="terminal-wrapper" id="terminal-wrapper">
+                        <div id="terminal"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Chat Panel (initially hidden) -->
+            <div class="ai-panel" id="ai-panel" style="display: none;">
+                <div class="ai-header">
+                    <span>🤖 AI Assistant</span>
+                </div>
+                <div class="ai-messages" id="ai-messages">
+                    <div class="ai-message assistant">
+                        <strong>AI Assistant:</strong> Hello! I'm your AI coding and finance assistant. How can I help you today?
+                    </div>
+                </div>
+                <div class="ai-input">
+                    <textarea id="ai-input" placeholder="Ask me anything about code, finance, or trading..." rows="3"></textarea>
+                </div>
+            </div>
+
+            <!-- Finance Panel (initially hidden) -->
+            <div class="finance-panel" id="finance-panel" style="display: none;">
+                <div class="finance-header">
+                    <span>📊 Market Data</span>
+                </div>
+                <div class="market-data" id="market-data">
+                    <div class="market-item">
+                        <span class="market-symbol">SPY</span>
+                        <div>
+                            <div class="market-price">$445.23</div>
+                            <div class="market-change positive">+1.23%</div>
+                        </div>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-symbol">QQQ</span>
+                        <div>
+                            <div class="market-price">$378.91</div>
+                            <div class="market-change positive">+0.87%</div>
+                        </div>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-symbol">AAPL</span>
+                        <div>
+                            <div class="market-price">$175.43</div>
+                            <div class="market-change negative">-0.45%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Status Bar -->
+        <div class="bottom-bar">
+            <div class="bottom-info">
+                <span>Ready</span>
+                <span>•</span>
+                <span>Shell: zsh</span>
+                <span>•</span>
+                <span>CWD: ~/Desktop/termnal</span>
+                <span>•</span>
+                <span>AI: OpenAI GPT-4</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

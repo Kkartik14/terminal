@@ -1,0 +1,10 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <rect width="256" height="256" fill="#0a0a0a"/>
+  <rect x="32" y="32" width="192" height="192" fill="none" stroke="#00b4d8" stroke-width="4"/>
+  <rect x="48" y="64" width="160" height="24" fill="#00b4d8"/>
+  <rect x="48" y="104" width="120" height="4" fill="#e0e0e0"/>
+  <rect x="48" y="120" width="100" height="4" fill="#e0e0e0"/>
+  <rect x="48" y="136" width="140" height="4" fill="#e0e0e0"/>
+  <rect x="48" y="160" width="80" height="4" fill="#06ffa5"/>
+  <text x="128" y="220" text-anchor="middle" fill="#00b4d8" font-family="monospace" font-size="16" font-weight="bold">AIFT</text>
+</svg>

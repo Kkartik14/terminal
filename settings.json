@@ -1,0 +1,47 @@
+{
+  "terminal": {
+    "fontSize": 14,
+    "fontFamily": "SF Mono, Monaco, Inconsolata, Roboto Mono, Consolas, monospace",
+    "cursorStyle": "bar",
+    "cursorBlink": true,
+    "scrollback": 10000,
+    "tabStopWidth": 4,
+    "theme": "bloomberg-dark"
+  },
+  "ai": {
+    "provider": "openai",
+    "model": "gpt-4",
+    "apiKey": "",
+    "temperature": 0.7,
+    "maxTokens": 2000
+  },
+  "finance": {
+    "dataProvider": "alpha-vantage",
+    "apiKey": "",
+    "refreshInterval": 5000,
+    "defaultSymbols": ["SPY", "QQQ", "AAPL", "MSFT", "TSLA"],
+    "alerts": []
+  },
+  "ui": {
+    "theme": "bloomberg-dark",
+    "sidebarVisible": true,
+    "aiPanelVisible": false,
+    "financePanelVisible": false,
+    "animations": true,
+    "transparency": false
+  },
+  "shortcuts": {
+    "newTab": "CmdOrCtrl+T",
+    "closeTab": "CmdOrCtrl+W",
+    "clearTerminal": "CmdOrCtrl+K",
+    "aiChat": "CmdOrCtrl+Shift+I",
+    "marketOverview": "CmdOrCtrl+Shift+F",
+    "settings": "CmdOrCtrl+,"
+  },
+  "advanced": {
+    "shell": "",
+    "workingDirectory": "",
+    "environmentVariables": {},
+    "experimentalFeatures": false
+  }
+}
